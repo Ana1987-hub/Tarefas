@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>✨ Gestão de Compras ✨ | Sistema Dinâmico (Mt)</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            transition: all 0.2s ease;
+        }
+
+        body {
+            font-family: 'Poppins', 'Segoe UI', 'Arial', sans-serif;
+            padding: 20px;
+            background: linear-gradient(145deg, #1a1e2f 0%, #2a1e3c 100%);
+            min-height: 100vh;
+            margin: 0;
+            position: relative;
+        }
+
+        /* Fundo da grelha animado e colorido */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(255, 50, 120, 0.15) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(80, 200, 255, 0.15) 1px, transparent 1px);
+            background-size: 40px 40px;
+            pointer-events: none;
+            z-index: 0;
+            animation: gridMove 20s linear infinite;
+        }
+
+        @keyframes gridMove {
+            0% { background-position: 0 0, 0 0; }
+            100% { background-position: 40px 40px, 40px 40px; }
+        }
+
+        /* Conteúdo principal com glassmorphism */
+        .container {
+            position: relative;
+            z-index: 2;
+            max-width: 1400px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(8px);
+            border-radius: 48px;
+            padding: 25px 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4), inset 0 1px 1px rgba(255,255,255,0.2);
+            border: 1px solid rgba(255,255,255,0.25);
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 2.8rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #FFE6B0, #FF9A5A, #FF3D7F);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            text-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            margin-top: 0;
+            margin-bottom: 25px;
+            letter-spacing: -0.5px;
+        }
+
+        /* cartões info */
+        .info-panel {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 30px;
+            justify-content: space-between;
+        }
+
+        .card {
+            background: rgba(30, 25, 55, 0.7);
+            backdrop-filter: blur(5px);
+            border-radius: 28px;
+            padding: 15px 20px;
+            flex: 1;
+            min-width: 160px;
+            border: 1px solid rgba(255, 190, 130, 0.5);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+            transition: transform 0.2s;
+        }
+        .card:hover {
+            transform: translateY(-3px);
+            background: rgba(45, 35, 75, 0.8);
+            border-color: #FFB347;
+        }
+        .card label {
+            font-weight: 600;
+            color: #FFE2B5;
+            display: block;
+            font-size: 0.9rem;
+            letter-spacing: 1px;
+        }
+        .card input {
+            background: rgba(255,255,240,0.95);
+            border: none;
+            border-radius: 40px;
+            padding: 10px 15px;
+            width: 100%;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #1e1a2f;
+            margin-top: 8px;
+            box-shadow: inset 0 1px 3px #0001, 0 1px 0 rgba(255,255,255,0.3);
+        }
+        .card input:focus {
+            outline: none;
+            background: white;
+            box-shadow: 0 0 0 3px #ffaa66;
+        }
+
+        /* tabela moderna */
+        .table-wrapper {
+            overflow-x: auto;
+            border-radius: 28px;
+            background: rgba(0,0,0,0.2);
+            padding: 2px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: rgba(255, 248, 235, 0.95);
+            border-radius: 24px;
+            overflow: hidden;
+            font-weight: 500;
+        }
+
+        th {
+            background: linear-gradient(145deg, #FF7E5F, #FEB47B);
+            color: white;
+            font-weight: 700;
+            padding: 14px 8px;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        td {
+            border-bottom: 1px solid #ffe0c4;
+            padding: 12px 6px;
+            vertical-align: middle;
+            background-color: rgba(255, 250, 240, 0.95);
+            color: #2c1e2f;
+        }
+
+        tr:hover td {
+            background-color: #fff0e0;
+        }
+
+        input[type="text"], input[type="number"] {
+            width: 100%;
+            padding: 8px 8px;
+            border: 1px solid #ffbc7a;
+            border-radius: 20px;
+            text-align: center;
+            font-weight: 500;
+            background: white;
+        }
+        input:focus {
+            border-color: #ff5e6e;
+            outline: none;
+            box-shadow: 0 0 0 2px #ff9e6d;
+        }
+
+        .precoTotal {
+            font-weight: 700;
+            background: #FFECD6;
+            color: #c7412b;
+            font-size: 1rem;
+        }
+
+        .total-row {
+            background: linear-gradient(145deg, #FFD966, #FFB347);
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+        .total-row td {
+            background: inherit;
+            color: #2c1e2f;
+            font-weight: 800;
+        }
+
+        /* botões com cores vivas */
+        .btn-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 18px;
+            margin-top: 30px;
+            justify-content: center;
+        }
+
+        button {
+            border: none;
+            padding: 12px 28px;
+            border-radius: 60px;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.2s;
+            background: #2a2a4a;
+            color: white;
+            box-shadow: 0 5px 0 #111;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        button:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 #111;
+        }
+
+        .btn-primary {
+            background: #fc6e5c;
+            box-shadow: 0 5px 0 #a12f20;
+        }
+        .btn-primary:hover {
+            background: #ff8a6e;
+        }
+
+        .btn-success {
+            background: #2bc48a;
+            box-shadow: 0 5px 0 #1a6e4a;
+        }
+        .btn-success:hover {
+            background: #3ee0a0;
+        }
+
+        .btn-warning {
+            background: #f3b33d;
+            box-shadow: 0 5px 0 #b1620e;
+            color: #2d1f00;
+        }
+        .btn-warning:hover {
+            background: #ffce6e;
+        }
+
+        .btn-info {
+            background: #5f7fdc;
+            box-shadow: 0 5px 0 #2c4180;
+        }
+        .btn-info:hover {
+            background: #7e9eff;
+        }
+
+        .select-lista {
+            background: rgba(30, 25, 55, 0.8);
+            backdrop-filter: blur(4px);
+            border-radius: 80px;
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-top: 20px;
+            border: 1px solid #ffb347;
+        }
+        .select-lista select {
+            padding: 10px 20px;
+            border-radius: 60px;
+            background: #fff2e4;
+            font-weight: bold;
+            border: none;
+            min-width: 180px;
+        }
+        .select-lista label {
+            color: #FFE6C7;
+            font-weight: 600;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 25px;
+            font-size: 0.75rem;
+            color: #ffd8b0;
+        }
+
+        @media (max-width: 700px) {
+            .container { padding: 15px; }
+            th, td { font-size: 0.75rem; padding: 6px 3px; }
+            button { padding: 8px 16px; font-size: 0.8rem; }
+            h1 { font-size: 2rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🛍️ GESTÃO DE COMPRAS 🎨</h1>
+
+    <div class="info-panel">
+        <div class="card">
+            <label>📅 DIA</label>
+            <input type="date" id="dataDia" value="2026-04-26">
+        </div>
+        <div class="card">
+            <label>💰 VALOR EXISTENTE (Mt)</label>
+            <input type="number" id="valorExistente" step="0.01" value="50000.00" oninput="atualizarSaldo()">
+        </div>
+        <div class="card">
+            <label>💎 SALDO DISPONÍVEL (Mt)</label>
+            <input type="text" id="saldo" readonly style="background:#FFEDC9; font-weight:bold; color:#b54e2c;">
+        </div>
+    </div>
+
+    <div class="table-wrapper">
+        <table id="tabelaCompras">
+            <thead>
+                <tr>
+                    <th>#</th><th>Produto</th><th>Quant.</th><th>Preço Unit. (Mt)</th><th>Preço Total (Mt)</th>
+                </tr>
+                <tr style="background:#fdcb9e;"><th colspan="5" style="text-align:center; background:#FFB347;">✨ LISTA DE ITENS ✨</th></tr>
+            </thead>
+            <tbody id="corpoTabela">
+                <!-- linhas dinâmicas serão inseridas aqui -->
+            </tbody>
+            <tfoot>
+                <tr class="total-row">
+                    <td colspan="4" style="text-align:right; font-weight:bold;">💵 TOTAL GERAL (Mt):</td>
+                    <td id="totalGeral" style="font-weight:bold; background:#FFAA55;">0.00 Mt</td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+
+    <div class="btn-group">
+        <button class="btn-primary" onclick="adicionarLinha()">➕ Adicionar Produto</button>
+        <button class="btn-success" onclick="salvarListaAtual()">💾 Guardar Lista Atual</button>
+        <button class="btn-info" onclick="carregarListaPrompt()">📂 Carregar Lista (por nome)</button>
+        <button class="btn-warning" onclick="limparTabela()">🗑️ Limpar Tudo</button>
+    </div>
+
+    <div class="select-lista">
+        <label>📋 Suas listas salvas:</label>
+        <select id="listaSalvaSelect">
+            <option value="">-- Selecione uma lista --</option>
+        </select>
+        <button class="btn-info" style="background:#ff9966;" onclick="carregarListaSelecionada()">↻ Carregar</button>
+        <button class="btn-warning" style="background:#ef7e5a;" onclick="excluirListaSelecionada()">❌ Excluir Lista</button>
+    </div>
+    <footer>🎯 Fundo animado com grelha dinâmica | Cores vivas e gestão total de compras | Moeda: Meticais (Mt)</footer>
+</div>
+
+<script>
+    // Gerenciador de listas no localStorage
+    let contadorLinha = 0;
+
+    // Função para salvar TODAS as listas disponíveis (atualiza select)
+    function salvarListaAtual() {
+        const nomeLista = prompt("✏️ Nome para guardar esta lista (ex: ComprasMaio, Supermercado):", "Lista_" + new Date().toLocaleDateString());
+        if (!nomeLista || nomeLista.trim() === "") return;
+
+        // Coletar dados da tabela atual
+        const linhas = [];
+        const corpo = document.getElementById("corpoTabela");
+        const rows = corpo.querySelectorAll("tr");
+        for (let row of rows) {
+            const cols = row.children;
+            if (cols.length < 5) continue;
+            const produto = cols[1]?.querySelector("input")?.value || "";
+            const quantidade = cols[2]?.querySelector("input")?.value || "0";
+            const precoUnit = cols[3]?.querySelector("input")?.value || "0";
+            const precoTotal = row.querySelector(".precoTotal")?.innerText || "0";
+            linhas.push({
+                produto: produto,
+                quantidade: quantidade,
+                precoUnit: precoUnit,
+                precoTotalCalc: precoTotal
+            });
+        }
+
+        const meta = {
+            dia: document.getElementById("dataDia").value,
+            valorExistente: document.getElementById("valorExistente").value,
+            itens: linhas,
+            ultimoId: contadorLinha
+        };
+
+        // Salvar no localStorage
+        let todasListas = JSON.parse(localStorage.getItem("sistemaComprasListas")) || {};
+        todasListas[nomeLista] = meta;
+        localStorage.setItem("sistemaComprasListas", JSON.stringify(todasListas));
+        
+        atualizarSelectListas();
+        alert(`✅ Lista "${nomeLista}" guardada com sucesso!`);
+    }
+
+    // Carregar lista por nome (via select)
+    function carregarListaSelecionada() {
+        const select = document.getElementById("listaSalvaSelect");
+        const nome = select.value;
+        if (!nome) {
+            alert("⚠️ Selecione uma lista no menu suspenso.");
+            return;
+        }
+        carregarListaPorNome(nome);
+    }
+
+    function carregarListaPrompt() {
+        const todasListas = JSON.parse(localStorage.getItem("sistemaComprasListas")) || {};
+        const nomes = Object.keys(todasListas);
+        if (nomes.length === 0) {
+            alert("📭 Nenhuma lista guardada ainda. Crie uma primeiro.");
+            return;
+        }
+        const nome = prompt("📂 Nome da lista a carregar:\n" + nomes.join(", "), nomes[0]);
+        if (nome && todasListas[nome]) {
+            carregarListaPorNome(nome);
+        } else if (nome) {
+            alert("Lista não encontrada!");
+        }
+    }
+
+    function carregarListaPorNome(nome) {
+        const todasListas = JSON.parse(localStorage.getItem("sistemaComprasListas")) || {};
+        const dados = todasListas[nome];
+        if (!dados) {
+            alert("Lista não existe!");
+            return;
+        }
+
+        // restaurar meta dados
+        document.getElementById("dataDia").value = dados.dia || "";
+        document.getElementById("valorExistente").value = dados.valorExistente || "0";
+        
+        // limpar tabela atual
+        const corpo = document.getElementById("corpoTabela");
+        corpo.innerHTML = "";
+        contadorLinha = dados.ultimoId || 0;
+        
+        // recriar linhas com base nos itens
+        if (dados.itens && dados.itens.length) {
+            dados.itens.forEach(item => {
+                contadorLinha++;
+                const row = document.createElement("tr");
+                row.innerHTML = `
+                    <td>${contadorLinha}</td>
+                    <td><input type="text" value="${escapeHtml(item.produto)}"></td>
+                    <td><input type="number" step="any" value="${item.quantidade}" oninput="calcular(this)"></td>
+                    <td><input type="number" step="any" value="${item.precoUnit}" oninput="calcular(this)"></td>
+                    <td class="precoTotal">${parseFloat(item.precoTotalCalc || 0).toFixed(2)}</td>
+                `;
+                corpo.appendChild(row);
+            });
+        } else {
+            // se não tem itens, ao menos uma linha exemplo?
+            if (contadorLinha === 0) adicionarLinha();
+        }
+        
+        // recalcular todos os totais das células
+        document.querySelectorAll("#corpoTabela tr").forEach(row => {
+            const quantInput = row.children[2]?.querySelector("input");
+            const precInput = row.children[3]?.querySelector("input");
+            if (quantInput && precInput) {
+                calcular(quantInput);
+            }
+        });
+        atualizarTotalGeral();
+        atualizarSaldo();
+        alert(`📀 Lista "${nome}" carregada com ${dados.itens?.length || 0} itens.`);
+    }
+
+    // excluir lista
+    function excluirListaSelecionada() {
+        const select = document.getElementById("listaSalvaSelect");
+        const nome = select.value;
+        if (!nome) {
+            alert("Selecione uma lista para excluir.");
+            return;
+        }
+        if (confirm(`Tem certeza que deseja excluir a lista "${nome}" permanentemente?`)) {
+            let todasListas = JSON.parse(localStorage.getItem("sistemaComprasListas")) || {};
+            delete todasListas[nome];
+            localStorage.setItem("sistemaComprasListas", JSON.stringify(todasListas));
+            atualizarSelectListas();
+            alert(`🗑️ Lista "${nome}" excluída.`);
+        }
+    }
+
+    // Atualizar o dropdown com os nomes das listas salvas
+    function atualizarSelectListas() {
+        const todasListas = JSON.parse(localStorage.getItem("sistemaComprasListas")) || {};
+        const select = document.getElementById("listaSalvaSelect");
+        select.innerHTML = '<option value="">-- Selecione uma lista --</option>';
+        for (let nome in todasListas) {
+            const option = document.createElement("option");
+            option.value = nome;
+            option.textContent = nome;
+            select.appendChild(option);
+        }
+    }
+
+    // funções principais de compras
+    function adicionarLinha() {
+        contadorLinha++;
+        const tabela = document.getElementById("corpoTabela");
+        const row = document.createElement("tr");
+        row.innerHTML = `
+            <td>${contadorLinha}</td>
+            <td><input type="text" placeholder="Ex: Arroz" style="min-width:100px;"></td>
+            <td><input type="number" step="any" value="1" oninput="calcular(this)"></td>
+            <td><input type="number" step="any" value="0.00" oninput="calcular(this)"></td>
+            <td class="precoTotal">0.00</td>
+        `;
+        tabela.appendChild(row);
+        // pequena animação: recalcular tudo para garantir
+        atualizarTotalGeral();
+        atualizarSaldo();
+    }
+
+    function calcular(input) {
+        const row = input.parentElement.parentElement;
+        const quantElem = row.children[2]?.querySelector("input");
+        const precoElem = row.children[3]?.querySelector("input");
+        if (!quantElem || !precoElem) return;
+        const quant = parseFloat(quantElem.value) || 0;
+        const preco = parseFloat(precoElem.value) || 0;
+        const total = quant * preco;
+        const precoTotalTd = row.querySelector(".precoTotal");
+        if (precoTotalTd) precoTotalTd.innerText = total.toFixed(2);
+        atualizarTotalGeral();
+        atualizarSaldo();
+    }
+
+    function atualizarTotalGeral() {
+        let total = 0;
+        document.querySelectorAll(".precoTotal").forEach(td => {
+            total += parseFloat(td.innerText) || 0;
+        });
+        const totalElem = document.getElementById("totalGeral");
+        if (totalElem) totalElem.innerText = total.toFixed(2) + " Mt";
+        atualizarSaldo();
+    }
+
+    function atualizarSaldo() {
+        const valorExistente = parseFloat(document.getElementById("valorExistente").value) || 0;
+        const totalGeralText = document.getElementById("totalGeral")?.innerText || "0 Mt";
+        const totalGeral = parseFloat(totalGeralText) || 0;
+        const saldoCampo = document.getElementById("saldo");
+        const saldoResult = (valorExistente - totalGeral).toFixed(2);
+        if (saldoCampo) saldoCampo.value = saldoResult + " Mt";
+        
+        // efeito visual no saldo (cores alerta)
+        if (saldoResult < 0) {
+            saldoCampo.style.background = "#FFB6C1";
+            saldoCampo.style.color = "#A5002D";
+        } else {
+            saldoCampo.style.background = "#E6FFD9";
+            saldoCampo.style.color = "#2d6a1f";
+        }
+    }
+
+    function limparTabela() {
+        if (confirm("⚠️ Limpar TODOS os produtos? Essa ação não pode ser desfeita.")) {
+            const corpo = document.getElementById("corpoTabela");
+            corpo.innerHTML = "";
+            contadorLinha = 0;
+            // adicionar uma linha padrão opcional (boa prática)
+            adicionarLinha();
+            atualizarTotalGeral();
+            atualizarSaldo();
+        }
+    }
+
+    // funções auxiliares
+    function escapeHtml(str) {
+        if (!str) return "";
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+
+    // inicialização: carregar uma linha de exemplo e popular select, além de escutar mudanças do valorExistente
+    document.addEventListener("DOMContentLoaded", () => {
+        // Linha inicial se estiver vazia
+        if (document.getElementById("corpoTabela").children.length === 0) {
+            adicionarLinha(); // cria pelo menos uma linha inicial
+        }
+        atualizarSelectListas();
+        // evento para recalcular saldo quando valorExistente mudar
+        const valorExistenteInput = document.getElementById("valorExistente");
+        if (valorExistenteInput) {
+            valorExistenteInput.addEventListener("input", () => {
+                atualizarTotalGeral();
+                atualizarSaldo();
+            });
+        }
+        const dataInput = document.getElementById("dataDia");
+        if (dataInput && !dataInput.value) dataInput.value = new Date().toISOString().split('T')[0];
+        
+        // atualizar saldo inicial
+        atualizarTotalGeral();
+        // garantir recalcular depois de qualquer evento de preenchimento
+    });
+
+    // adicionar eventos de recalcular para inputs existentes por meio de delegação, mas já temos oninput nas linhas novas.
+    // Também precisa recalcular quando alterar os inputs que já existem dinamicamente
+    document.getElementById("corpoTabela")?.addEventListener("input", (e) => {
+        if (e.target && (e.target.type === "number" || e.target.type === "text")) {
+            // se for input de quantidade ou preço, chama calcular
+            const isQuantOuPreco = (e.target.closest("td") && 
+                (e.target.closest("td").cellIndex === 2 || e.target.closest("td").cellIndex === 3));
+            if (isQuantOuPreco) {
+                calcular(e.target);
+            }
+        }
+    });
+    
+    // saldo automático ao apertar tecla, já coberto pelo evento genérico
+    window.atualizarSaldo = atualizarSaldo;
+    window.atualizarTotalGeral = atualizarTotalGeral;
+    window.calcular = calcular;
+    window.adicionarLinha = adicionarLinha;
+    window.salvarListaAtual = salvarListaAtual;
+    window.carregarListaPrompt = carregarListaPrompt;
+    window.carregarListaSelecionada = carregarListaSelecionada;
+    window.excluirListaSelecionada = excluirListaSelecionada;
+    window.limparTabela = limparTabela;
+</script>
+</body>
+</html>
